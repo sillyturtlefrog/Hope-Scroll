@@ -2,7 +2,8 @@
 
 A swipe-through study app for a Calc III final (Stewart, *Calculus: Early Transcendentals* 9e: Ch 12, 13.1–13.3, 14, 15, 16).
 
-- Full-screen cards, one per idea: concepts, formula sheets, step-by-step examples.
+- About 90 full-screen cards, one per topic (not one per section): concepts, formula sheets, step-by-step examples, most with a chalk diagram.
+- A **Topics** menu groups every topic under its textbook section; tap one to drill just that topic and its practice questions.
 - 47 kinds of multiple-choice practice questions with **random numbers every time**, sized to do in your head.
 - Missed questions go to a "Review again" pile. Bookmarks and score are saved on your phone.
 - Installs as an app and works offline.
