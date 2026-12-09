@@ -100,7 +100,9 @@ h2{font:700 clamp(26px,6vw,36px)/1.08 Kalam,cursive;margin:6px 0 12px;color:var(
 .tp:hover{border-color:var(--edge)}
 .tp b{margin-left:auto;color:var(--dim);font-weight:400;font-size:13px;white-space:nowrap}
 .tp[aria-current=true]{border-color:var(--c);color:var(--c)}
-.t12{--c:var(--c12)}.t13{--c:var(--c13)}.t14{--c:var(--c14)}.t15{--c:var(--c15)}.t16{--c:var(--c16)}
+.t0{--c:var(--c15)}.t12{--c:var(--c12)}
+.tbl{border-collapse:collapse;width:100%;margin:.3em 0;font-size:.86em}.tbl th,.tbl td{border:1px solid var(--edge);padding:2px 6px;line-height:1.3;text-align:center}.tbl td:first-child{text-align:left}
+.src{opacity:.65;font-size:.88em;white-space:nowrap}.t13{--c:var(--c13)}.t14{--c:var(--c14)}.t15{--c:var(--c15)}.t16{--c:var(--c16)}
 @media(max-width:420px){.slide{padding-left:8px;padding-right:8px}.card{padding-left:14px;padding-right:14px}.katex-display>.katex{font-size:.94em}}
 @media(max-width:600px){h1 small{display:none}.tools button{padding:0 12px}#up,#dn{display:none}}
 @media(prefers-reduced-motion:reduce){.bar{transition:none}#feed{scroll-behavior:auto}}
@@ -1087,13 +1089,214 @@ const P = [
 }}
 ].map(x => ({...x, k: 'Practice'}));
 
+/* ---------- past-finals practice: the problem types that keep coming back, shrunk to mental math ---------- */
+const FINALS = ['2010', '2012', '2016', '2018', '2019', '2024', '2025', 'undated'];
+const TYPES = {
+  A: {n: 'Limits: which one exists?', y: ['2010', '2016', '2018', '2019', '2024', '2025']},
+  B: {n: 'Chain rule (tables, rates)', y: ['undated', '2012', '2018', '2019', '2024', '2025']},
+  C: {n: 'Max/min on a disk, Lagrange', y: ['2010', 'undated', '2012', '2016', '2018', '2019']},
+  D: {n: 'Linear approximation from data', y: ['2010', '2016', '2018']},
+  E: {n: 'Change of variables, Jacobian', y: ['2010', 'undated', '2012', '2016', '2018', '2024', '2025']},
+  F: {n: 'Triple-integral bounds (cyl./sph.)', y: FINALS},
+  G: {n: "Line integrals and Green's theorem", y: FINALS},
+  H: {n: 'Conservative fields, potentials', y: ['2010', 'undated', '2012', '2016', '2019', '2024', '2025']},
+  I: {n: 'Parametric surfaces, tangent planes', y: FINALS},
+  J: {n: "Stokes' theorem: flux of curl", y: FINALS},
+  K: {n: 'Divergence theorem, signs of flux', y: FINALS},
+  L: {n: 'Which field is a curl?', y: ['2010', '2016', '2018', '2019', '2024', '2025']},
+  M: {n: 'Vectors: normals, projections', y: ['2010', '2016', '2018', '2019', '2025']}
+};
+const SIGN = ['Negative', 'Zero', 'Positive', 'Cannot tell'];
+const tbl = (head, rows) => '<table class="tbl"><tr>' + head.map(h => '<th>' + h + '</th>').join('') + '</tr>' + rows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</table>';
+const PF = [
+{c:14,s:'14.5',t:'chain2',pf:'B',h:'Chain rule from a table',g(){
+  let s0, t0, a, b, c, x0, y0; do { s0 = ri(1, 3); t0 = ri(-1, 2); a = ri(1, 2); b = nz(-2, 2); c = nz(-2, 2); x0 = a * s0 + b * t0; y0 = s0 * s0 + c * t0; } while (x0 == s0 && y0 == t0);
+  const w = pick(['s', 't']), xd = w == 's' ? a : b, yd = w == 's' ? 2 * s0 : c, od = w == 's' ? [b, c] : [a, 2 * s0];
+  const pts_ = [[x0, y0], [s0, t0]]; while (pts_.length < 3) { const p = [ri(-1, 5), ri(-1, 5)]; if (!pts_.some(q => q[0] == p[0] && q[1] == p[1])) pts_.push(p); }
+  const rows = pts_.map(p => ({p, f: ri(-9, 9), fx: nz(-9, 9), fy: nz(-9, 9)})), hit = rows[0], trap = rows[1];
+  const ans = hit.fx * xd + hit.fy * yd;
+  return {q: '<p>' + M('x=' + lin([a, b], ['s', 't'])) + ', ' + M('y=' + terms([[1, 's^2'], [c, 't']])) + ', ' + M(R`F(s,t)=f(x(s,t),y(s,t))`) + '. Find ' + M(R`F_${w}(${s0},${t0})`) + '.</p>'
+      + tbl([M('(x,y)'), M('f'), M('f_x'), M('f_y')], sh(rows).map(r => [M(pt(...r.p)), M(r.f), M(r.fx), M(r.fy)])),
+    a: M(ans), d: [M(trap.fx * xd + trap.fy * yd), M(hit.fx * od[0] + hit.fy * od[1]), M(hit.fx * xd), M(hit.fx + hit.fy)], f: () => M(ans + nz(-6, 6)),
+    e: 'At ' + M(R`(s,t)=(${s0},${t0})`) + ': ' + M(R`(x,y)=(${x0},${y0})`) + ' (use that row). ' + M(R`F_${w}=f_x x_${w}+f_y y_${w}=(${hit.fx})(${xd})+(${hit.fy})(${yd})`) + '.'};
+}},
+{c:14,s:'14.5',t:'chain1',pf:'B',h:'Rates of change with the chain rule',g(){
+  const v = ri(0, 2);
+  if (v == 0) { const r = ri(1, 3), h = ri(2, 6), rp = pick([1, 2, -1]), hp = pick([-1, -2, 1, 2, -3]), ans = 2 * r * h * rp + r * r * hp;
+    return {q: '<p>A cylinder has radius ' + M(r) + ' and height ' + M(h) + '. The radius changes at ' + M(rp) + ' per second and the height at ' + M(hp) + ' per second. How fast is the volume ' + M(R`V=\pi r^2h`) + ' changing?</p>',
+      a: M(frPi(ans)), d: [M(frPi(-ans || 1)), M(frPi(2 * r * h * rp)), M(frPi(r * r * hp)), M(frPi(2 * r * rp * hp))], f: () => M(frPi(ans + nz(-6, 6))),
+      e: M(R`\frac{dV}{dt}=2\pi rh\,r'+\pi r^2h'=2\pi(${r})(${h})(${rp})+\pi(${r * r})(${hp})`) + '.'}; }
+  if (v == 1) { const [p, q, n] = pick(TRI2), [x, y] = signs([p, q]), xp = nz(-3, 3), yp = nz(-3, 3), num = x * xp + y * yp;
+    return {q: '<p>A point at ' + M(pt(x, y)) + ' moves with ' + M(R`x'=${xp}`) + ', ' + M(R`y'=${yp}`) + '. How fast is its distance ' + M(R`D=\sqrt{x^2+y^2}`) + ' from the origin changing?</p>',
+      a: M(fr(num, n)), d: [M(fr(-num, n)), M(num), M(fr(xp + yp, 1)), M(fr(x * yp + y * xp, n))], f: () => M(fr(num + nz(-5, 5), n)),
+      e: M(R`D'=\frac{xx'+yy'}{D}=\frac{(${x})(${xp})+(${y})(${yp})}{${n}}`) + '.'}; }
+  const x = ri(2, 6), y = ri(2, 6), xp = nz(-3, 3), yp = nz(-3, 3), ans = xp * y + x * yp;
+  return {q: '<p>A rectangle is ' + M(x) + ' by ' + M(y) + '. Its width changes at ' + M(xp) + ' per second and its height at ' + M(yp) + ' per second. How fast is its area changing?</p>',
+    a: M(ans), d: [M(xp * yp), M(xp * x + yp * y), M(-ans || 1), M(xp + yp)], f: () => M(ans + nz(-5, 5)), e: M(R`A=xy,\;A'=x'y+xy'=(${xp})(${y})+(${x})(${yp})`) + '.'};
+}},
+{c:14,s:'14.2',t:'limits2',pf:'A',h:'Exactly one limit exists',g(){
+  const k = ri(1, 3), K = k == 1 ? '' : k, L = R`\lim_{(x,y)\to(0,0)}`;
+  const good = pick([[R`\frac{${K}x^2y}{x^2+y^2}`, '0', 'on top degree 3, bottom degree 2: in polar it is ' + M(R`${K}r\cos^2\theta\sin\theta\to0`)], [R`\frac{${K}xy^2}{x^2+y^2}`, '0', 'in polar it is ' + M(R`${K}r\cos\theta\sin^2\theta\to0`)], [R`\frac{\sin(x^2+y^2)}{x^2+y^2}`, '1', 'with ' + M(R`u=x^2+y^2\to0`) + ' it is ' + M(R`\frac{\sin u}{u}\to1`)], [R`\frac{${K}x^3}{x^2+y^2}`, '0', 'in polar it is ' + M(R`${K}r\cos^3\theta\to0`)]]);
+  const bad = sh([R`\frac{${K}xy}{x^2+y^2}`, R`\frac{x^2-y^2}{x^2+y^2}`, R`\frac{y^2}{x^2+y^2}`, R`\frac{xy^2}{x^2+y^4}`, R`\frac{x+y}{x-y}`, R`\frac{x^2+x}{x^2+y^2}`]).slice(0, 3);
+  return {q: '<p>Exactly one of these has a limit as ' + M(R`(x,y)\to(0,0)`) + '. Which, and what is it?</p>', a: M(good[0] + R`\;\to\;` + good[1]),
+    d: [M(good[0] + R`\;\to\;` + (good[1] == '0' ? '1' : '0')), ...bad.map(b => M(b + R`\;\to\;0`))].slice(0, 3),
+    e: 'The others fail a path test (e.g. ' + M('y=0') + ' vs ' + M('y=x') + ', or ' + M('x=y^2') + '). This one: ' + good[2] + '.'};
+}},
+{c:14,s:'14.7',t:'absolute',pf:'C',h:'Max and min on a disk',g(){
+  let a, b; do { a = pick([1, 2, 3, -1, -2]); b = pick([1, 2, 3, -1]); } while (a == b);
+  const R0 = ri(1, 2), c = ri(0, 5), r2 = R0 * R0, V = [c, a * r2 + c, b * r2 + c], mx = Math.max(...V), mn = Math.min(...V), w = Math.random() < .5;
+  const ans = w ? mx : mn;
+  return {q: '<p>' + (w ? 'Absolute maximum' : 'Absolute minimum') + ' of ' + M('f=' + terms([[a, 'x^2'], [b, 'y^2'], [c, '']])) + ' on the disk ' + M(R`x^2+y^2\le${r2}`) + '?</p>',
+    a: M(ans), d: [M(w ? mn : mx), ...V.filter(x => x != ans).map(M), M((a + b) * r2 + c)], f: () => M(ans + nz(-4, 4)),
+    e: 'Inside: only critical point ' + M('(0,0)') + ', ' + M(R`f=${c}`) + '. Boundary: ' + M(R`y^2=${r2}-x^2`) + ' gives values from ' + M(V[2]) + ' (at ' + M(R`x=0`) + ') to ' + M(V[1]) + ' (at ' + M(R`y=0`) + '). Compare all three.'};
+}},
+{c:14,s:'14.4',t:'linapprox',pf:'D',h:'Estimate from a gradient',g(){
+  const P0 = [ri(-1, 3), ri(-1, 3), ri(-1, 3)], v = ri(1, 9), G = [nz(-4, 4), ri(-4, 4), nz(-4, 4)], Dl = P0.map(() => pick([.1, -.1, .2, -.2, 0])), ch = dot(G, Dl), ans = v + ch;
+  const ds = x => M(dec(x)), Q = P0.map((p, i) => dec(p + Dl[i]));
+  return {q: '<p>' + M(R`g${pt(...P0)}=${v}`) + ' and ' + M(R`\nabla g${pt(...P0)}=` + vec(...G)) + '. Estimate ' + M(R`g(${Q.join(',')})`) + '.</p>',
+    a: ds(ans), d: [ds(v - ch), ds(v + G[0] + G[1] + G[2]), ds(v), ds(v + ch + .1)], f: () => ds(ans + pick([-.3, .3, .5, -.5])),
+    e: M(R`g\approx${v}+` + vec(...G) + R`\cdot` + vec(...Dl.map(dec)) + R`=${v}+(${dec(ch)})`) + '.'};
+}},
+{c:15,s:'15.9',t:'cov-how',pf:'E',h:'Square to parallelogram',g(){
+  let a, b, J; do { a = [nz(-3, 3), ri(-3, 3)]; b = [ri(-3, 3), nz(-3, 3)]; J = a[0] * b[1] - a[1] * b[0]; } while (!J);
+  const P0 = [ri(-2, 2), ri(-2, 2)], A = P0, B = [P0[0] + a[0], P0[1] + a[1]], D = [P0[0] + b[0], P0[1] + b[1]], Cc = [B[0] + b[0], B[1] + b[1]];
+  const T = (o, u, w) => M(R`T(u,v)=\big(` + lin([u[0], w[0]], ['u', 'v'], o[0]) + ',\\;' + lin([u[1], w[1]], ['u', 'v'], o[1]) + R`\big)`);
+  if (Math.random() < .5) return {q: '<p>Which ' + M('T') + ' sends the unit square onto a parallelogram with ' + M(R`T(0,0)=${pt(...A)}`) + ', ' + M(R`T(1,0)=${pt(...B)}`) + ', ' + M(R`T(0,1)=${pt(...D)}`) + '?</p>',
+    a: T(P0, a, b), d: [T([0, 0], a, b), T(P0, a, [Cc[0] - P0[0], Cc[1] - P0[1]]), T(P0, [a[1], a[0]], [b[1], b[0]]), T(P0, a, [-b[0], -b[1]])].filter(x => x != T(P0, a, b) && x != T(P0, b, a)),
+    e: M(R`T(u,v)=A+u(B-A)+v(D-A)`) + ' with ' + M(R`B-A=` + vec(...a)) + ', ' + M(R`D-A=` + vec(...b)) + '.'};
+  const k = ri(1, 3);
+  return {q: '<p>' + M(R`T(u,v)=\big(` + lin([a[0], b[0]], ['u', 'v'], P0[0]) + ',\\;' + lin([a[1], b[1]], ['u', 'v'], P0[1]) + R`\big)`) + ' maps ' + M(R`[0,1]^2`) + ' to ' + M('R') + '. Find ' + M(R`\iint_R ${k}\,dA`) + '.</p>',
+    a: M(k * Math.abs(J)), d: [M(k), M(k * Math.abs(a[0] * b[1] + a[1] * b[0]) || 2 * k), M(-k * Math.abs(J)), M(fr(k, Math.abs(J)))], f: () => M(ri(1, 30)),
+    e: M(R`\left|\frac{\partial(x,y)}{\partial(u,v)}\right|=|(${a[0]})(${b[1]})-(${b[0]})(${a[1]})|=${Math.abs(J)}`) + ', so ' + M(R`\iint_R ${k}\,dA=\int_0^1\!\!\int_0^1 ${k}\cdot${Math.abs(J)}\,du\,dv`) + '.'};
+}},
+{c:15,s:'15.8',t:'sph-int',pf:'F',h:'Spherical bounds',g(){
+  const v = ri(0, 3);
+  if (v == 0) { const [cone, ang] = pick([[R`z=\sqrt{x^2+y^2}`, R`\pi/4`], [R`z=\sqrt{3(x^2+y^2)}`, R`\pi/6`], [R`z=\sqrt{(x^2+y^2)/3}`, R`\pi/3`]]);
+    return {q: '<p>A region lies inside the cone ' + M(cone) + ' (above it). What are the ' + M(R`\phi`) + ' limits?</p>', a: M(R`0\le\phi\le ` + ang),
+      d: [R`\pi/4`, R`\pi/6`, R`\pi/3`, R`\pi/2`].filter(x => x != ang).map(x => M(R`0\le\phi\le ` + x)),
+      e: 'On the cone, ' + M(R`\tan\phi=\frac{r}{z}`) + '. Here that gives ' + M(R`\phi=` + ang) + ', and "above the cone" means closer to the ' + M('z') + '-axis.'}; }
+  if (v == 1) { const c = ri(1, 4);
+    return {q: '<p>A region lies below the plane ' + M('z=' + c) + ' (and above a cone). What is the upper limit for ' + M(R`\rho`) + '?</p>', a: M(R`\rho=${c}\sec\phi`),
+      d: [M(R`\rho=${c}`), M(R`\rho=${c}\cos\phi`), M(R`\rho=${c}\sin\phi`)], e: M(R`z=\rho\cos\phi=${c}`) + ' gives ' + M(R`\rho=\frac{${c}}{\cos\phi}`) + '.'}; }
+  if (v == 2) { const a = ri(1, 3);
+    return {q: '<p>In spherical coordinates, the sphere ' + M(R`x^2+y^2+z^2=${2 * a}z`) + ' is:</p>', a: M(R`\rho=${2 * a}\cos\phi`),
+      d: [M(R`\rho=${2 * a}`), M(R`\rho=${a}\cos\phi`), M(R`\rho=${2 * a}\sin\phi`)], e: M(R`\rho^2=${2 * a}\rho\cos\phi`) + ', divide by ' + M(R`\rho`) + '. (It is the sphere of radius ' + M(a) + ' centered at ' + M(pt(0, 0, a)) + '.)'}; }
+  const O = pick([['the first octant', R`0\le\theta\le\tfrac\pi2,\;0\le\phi\le\tfrac\pi2`], ['above the ' + M('xy') + '-plane', R`0\le\theta\le2\pi,\;0\le\phi\le\tfrac\pi2`], ['the half-space ' + M(R`y\ge0`), R`0\le\theta\le\pi,\;0\le\phi\le\pi`], ['below the ' + M('xy') + '-plane', R`0\le\theta\le2\pi,\;\tfrac\pi2\le\phi\le\pi`]]);
+  return {q: '<p>The part of a ball lying in ' + O[0] + ' has which angle limits?</p>', a: M(O[1]),
+    d: [R`0\le\theta\le\tfrac\pi2,\;0\le\phi\le\tfrac\pi2`, R`0\le\theta\le2\pi,\;0\le\phi\le\tfrac\pi2`, R`0\le\theta\le\pi,\;0\le\phi\le\pi`, R`0\le\theta\le2\pi,\;\tfrac\pi2\le\phi\le\pi`, R`0\le\theta\le\pi,\;0\le\phi\le\tfrac\pi2`].filter(x => x != O[1]).map(M),
+    e: M(R`\theta`) + ' sweeps around the ' + M('z') + '-axis like in polar; ' + M(R`\phi`) + ' is measured down from the ' + M('+z') + '-axis (' + M(R`\phi=\tfrac\pi2`) + ' is the ' + M('xy') + '-plane).'};
+}},
+{c:15,s:'15.6',t:'triple-apps',pf:'F',h:'Name the solid',g(){
+  const S = [[R`\int_0^{2\pi}\!\!\int_0^1\!\!\int_0^{1-r^2}r\,dz\,dr\,d\theta`, 'Under z = 1 − r², above z = 0'],
+    [R`\int_0^{2\pi}\!\!\int_0^1\!\!\int_r^1r\,dz\,dr\,d\theta`, 'Inside the cone z = r, below z = 1'],
+    [R`\int_0^{2\pi}\!\!\int_0^1\!\!\int_0^2r\,dz\,dr\,d\theta`, 'A cylinder of radius 1 and height 2'],
+    [R`\int_0^{2\pi}\!\!\int_0^{\pi/4}\!\!\int_0^1\rho^2\sin\phi\,d\rho\,d\phi\,d\theta`, 'Ice-cream cone: ρ ≤ 1, φ ≤ π/4'],
+    [R`\int_0^{2\pi}\!\!\int_0^{\pi/2}\!\!\int_0^1\rho^2\sin\phi\,d\rho\,d\phi\,d\theta`, 'The upper half of the unit ball'],
+    [R`\int_0^{1}\!\!\int_0^{1-x}\!\!\int_0^{1-x-y}dz\,dy\,dx`, 'Tetrahedron under x + y + z = 1'],
+    [R`\int_0^{\pi/2}\!\!\int_0^{\pi/2}\!\!\int_0^1\rho^2\sin\phi\,d\rho\,d\phi\,d\theta`, 'First-octant eighth of the unit ball'],
+    [R`\int_0^{2\pi}\!\!\int_0^1\!\!\int_{r^2}^1r\,dz\,dr\,d\theta`, 'Inside the bowl z = r², below z = 1']];
+  const [I, ans] = pick(S);
+  return {q: '<p>Which solid does this integral describe?</p>' + R`\[` + I + R`\]`, a: ans, d: sh(S.filter(s => s[1] != ans)).slice(0, 3).map(s => s[1]),
+    e: 'Inner limits: bottom and top (or the ' + M(R`\rho`) + ' range). Outer limits: the shadow and the angles.'};
+}},
+{c:16,s:'16.2',t:'line-vector',pf:'G',h:'Line integral along a parabola',g(){
+  let m, n; do { m = ri(1, 2); n = ri(1, 2); } while (m == 1 && n == 1 && Math.random() < .7);
+  const al = pick([1, -1]), be = pick([1, -1]); let a, b; do { a = nz(-2, 2); b = nz(-2, 2); } while (a * m + b * n == 0); const num = al * be * (a * m + b * n), ans = fr(num, m + n);
+  const X = terms([[al, pw('t', m)]]), Y = terms([[be, pw('t', n)]]);
+  return {q: '<p>' + M(R`\int_C\mathbf F\cdot d\mathbf r`) + ' for ' + M(R`\mathbf F=` + vec(terms([[a, 'y']]), terms([[b, 'x']]))) + ', ' + M(R`\mathbf r(t)=` + vec(X, Y)) + ', ' + M(R`0\le t\le1`) + '?</p>',
+    a: M(ans), d: [M(fr(-num, m + n)), M(fr(al * be * a * m, m + n)), M(al * be * (a * m + b * n)), M(fr(al * be * (a * n + b * m), m + n))], f: () => M(fr(ri(-8, 8), m + n)),
+    e: M(R`\mathbf F\cdot\mathbf r'=(${terms([[a, 'y']])})x'+(${terms([[b, 'x']])})y'=${terms([[num, pw('t', m + n - 1)]])}`) + ', and ' + M(R`\int_0^1 t^{${m + n - 1}}dt=\tfrac1{${m + n}}`) + '.'};
+}},
+{c:16,s:'16.3',t:'conservative',pf:'H',h:'Which 3D field is conservative?',g(){
+  const POT = [['xy+z', vec('y', 'x', '1'), (x, y, z) => x * y + z], ['x^2+yz', vec('2x', 'z', 'y'), (x, y, z) => x * x + y * z], ['xyz', vec('yz', 'xz', 'xy'), (x, y, z) => x * y * z], ['xz+y^2', vec('z', '2y', 'x'), (x, y, z) => x * z + y * y], ['xy^2+z', vec('y^2', '2xy', '1'), (x, y, z) => x * y * y + z], ['x+yz', vec('1', 'z', 'y'), (x, y, z) => x + y * z]];
+  const BAD = [vec('y', '-x', '0'), vec('z', '0', 'y'), vec('y', 'z', 'x'), vec('x', '0', 'y'), vec('2x', 'z', 'x'), vec('1', 'x', '-z'), vec('y', '0', 'x'), vec('yz', 'x', 'z')];
+  const [fs, Fs, f] = pick(POT);
+  if (Math.random() < .5) return {q: '<p>Exactly one of these fields is conservative. Which?</p>', a: M(Fs), d: sh(BAD).slice(0, 3).map(M), e: 'Its curl is ' + M(R`\mathbf 0`) + ': it is ' + M(R`\nabla(${fs})`) + '. Each of the others has a nonzero curl component.'};
+  const A = [ri(-2, 2), ri(-2, 2), ri(-2, 2)], B = [ri(-2, 2), ri(-2, 2), ri(-2, 2)], v = f(...B) - f(...A);
+  return {q: '<p>' + M(R`\int_W` + Fs + R`\cdot d\mathbf r`) + ' for any curve ' + M('W') + ' from ' + M(pt(...A)) + ' to ' + M(pt(...B)) + '?</p>', a: M(v), d: [M(-v || 1), M(f(...B)), M(f(...A) + f(...B))], f: () => M(v + nz(-4, 4)),
+    e: 'It is ' + M(R`\nabla f`) + ' with ' + M('f=' + fs) + ', so the answer is ' + M(R`f(B)-f(A)=${f(...B)}-(${f(...A)})`) + '.'};
+}},
+{c:16,s:'16.6',t:'param-surf',pf:'I',h:'Name the parametric surface',g(){
+  const a = ri(2, 3), L = [[vec(R`${a}\cos v`, R`${a}\sin v`, 'u'), 'Cylinder around the z-axis'], [vec('u', R`${a}\cos v`, R`${a}\sin v`), 'Cylinder around the x-axis'], [vec(R`u\cos v`, R`u\sin v`, 'u'), 'Cone'], [vec(R`u\cos v`, R`u\sin v`, '1-u'), 'Cone'],
+    [vec(R`u\cos v`, R`u\sin v`, 'u^2'), 'Paraboloid'], [vec(R`\sin u\cos v`, R`\sin u\sin v`, R`\cos u`), 'Sphere'], [vec('u', 'v', '2u+3v'), 'Plane'], [vec(R`u\cos v`, R`u\sin v`, 'v'), 'Helicoid (spiral ramp)']];
+  const [r, ans] = pick(L), names = [...new Set(L.map(x => x[1]))].filter(x => x != ans);
+  const EX = {'Cylinder around the z-axis': M(R`x^2+y^2=${a * a}`) + ', any ' + M('z'), 'Cylinder around the x-axis': M(R`y^2+z^2=${a * a}`) + ', any ' + M('x'), 'Cone': M(R`x^2+y^2=u^2`) + ' and ' + M('z') + ' is linear in ' + M('u'), 'Paraboloid': M(R`z=u^2=x^2+y^2`), 'Sphere': M(R`x^2+y^2+z^2=1`), 'Plane': 'every coordinate is linear in ' + M('u,v'), 'Helicoid (spiral ramp)': 'a radius line that rises as it turns'};
+  return {q: '<p>' + M(R`\mathbf r(u,v)=` + r) + ' traces which surface?</p>', a: ans, d: sh(names).slice(0, 3), e: EX[ans] + '.'};
+}},
+{c:16,s:'16.6',t:'param-surf',pf:'I',h:'Tangent plane to r(u, v)',g(){
+  const al = nz(-2, 2), be = nz(-2, 2), u0 = pick([1, -1, 2]), v0 = pick([1, 2, -1]), n = [-al * v0, -be * u0, 2 * u0 * v0], g0 = Math.abs(gcd(gcd(n[0], n[1]), n[2])), N = n.map(x => x / g0), P0 = [u0 * u0, v0 * v0, al * u0 + be * v0], d0 = dot(N, P0);
+  const pl_ = (w, k) => M(lin(w) + '=' + k);
+  return {q: '<p>Tangent plane to ' + M(R`\mathbf r(u,v)=` + vec('u^2', 'v^2', lin([al, be], ['u', 'v']))) + ' at ' + M(pt(...P0)) + '?</p>', a: pl_(N, d0),
+    d: [pl_(N, -d0 || 1), pl_([N[1], N[0], N[2]], d0), pl_([N[0], N[1], -N[2]], dot([N[0], N[1], -N[2]], P0)), pl_([2 * u0, 2 * v0, al + be], dot([2 * u0, 2 * v0, al + be], P0))].filter(x => x != pl_(N, d0)),
+    e: 'The point is ' + M(R`u=${u0},\;v=${v0}`) + '. ' + M(R`\mathbf r_u=` + vec(2 * u0, 0, al)) + ', ' + M(R`\mathbf r_v=` + vec(0, 2 * v0, be)) + ', cross product ' + M(vec(...n.map(x => 2 * x)) + R`\parallel` + vec(...N)) + '. Plug in the point for the constant.'};
+}},
+{c:16,s:'16.8',t:'stokes',pf:'J',h:'Flux of curl through a dome',g(){
+  const a = ri(1, 3), b = ri(0, 3), R0 = ri(1, 3), up = Math.random() < .7, sg = up ? 1 : -1;
+  const S = pick([[R`the upper hemisphere x^2+y^2+z^2=${R0 * R0},\;z\ge0`, 'hemisphere'], [R`the paraboloid z=${R0 * R0}-x^2-y^2,\;z\ge0`, 'paraboloid']]);
+  const P = terms([[-a, 'y'], [1, pick(['z^2', 'xz', R`\sin z`, ''])]]), Q = terms([[b, 'x'], [1, pick(['e^z', 'yz', ''])]]), Rz = pick(['xyz', R`\cos(xy)`, 'z^3', 'e^{x+y}']), ans = sg * (a + b) * R0 * R0;
+  return {q: '<p>' + M(R`\iint_S(\operatorname{curl}\mathbf F)\cdot\mathbf n\,dS`) + ', ' + M(R`\mathbf F=` + vec(P, Q, Rz)) + ', ' + M('S') + ' = ' + M(S[0]) + ', ' + (up ? 'upward' : 'downward') + ' normal.</p>',
+    a: M(frPi(ans)), d: [M(frPi(-ans)), M(frPi(sg * (b - a) * R0 * R0 || 2 * R0)), M(frPi(sg * (a + b) * R0)), M(0)], f: () => M(frPi(ri(-12, 12))),
+    e: 'Stokes: same boundary circle, so use the flat disk instead. There ' + M(R`(\operatorname{curl}\mathbf F)_z=Q_x-P_y=${a + b}`) + ', times area ' + M(frPi(R0 * R0)) + (up ? '.' : ', negated (normal down).')};
+}},
+{c:16,s:'16.9',t:'divthm',pf:'K',h:'Sign of the flux',g(){
+  const L = [[vec('x', 'y', 'z'), 2], [vec('-x', '-y', '-z'), 0], [vec('y', 'z', 'x'), 1], [vec(ri(1, 3), -ri(1, 3), ri(1, 3)), 1], [vec('x^3', 'y^3', 'z^3'), 2], [vec('-2x', '-2y', '-z'), 0], [vec('x', '-y', '0'), 1], [vec('yz', 'xz', 'xy'), 1], [vec(R`e^y`, R`\sin z`, 'x^2'), 1]];
+  const [Fs, s0] = pick(L), out = Math.random() < .75, k = out ? s0 : 2 - s0, cu = Math.random() < .2;
+  if (cu) return {q: '<p>' + M('H') + ' is a closed surface (no boundary). ' + M(R`\iint_H(\operatorname{curl}\mathbf G)\cdot\mathbf n\,dS`) + ' for ' + M(R`\mathbf G=` + vec('xy^2', 'yz', 'x+z')) + ' is:</p>', a: SIGN[1], d: [SIGN[0], SIGN[2], SIGN[3]],
+    e: M(R`\operatorname{div}(\operatorname{curl}\mathbf G)=0`) + ' always, so the divergence theorem gives 0. (Or: no boundary, so Stokes gives 0.)'};
+  return {q: '<p>' + M('H') + ' is the unit sphere with ' + (out ? 'outward' : 'inward') + ' normals. The flux of ' + M(R`\mathbf F=` + Fs) + ' through ' + M('H') + ' is:</p>', a: SIGN[k], d: SIGN.filter((_, i) => i != k),
+    e: 'Divergence theorem: look at the sign of ' + M(R`\operatorname{div}\mathbf F`) + (s0 == 2 ? ' (positive)' : s0 == 0 ? ' (negative)' : ' (zero)') + (out ? '.' : ', then flip it for inward normals.')};
+}},
+{c:16,s:'16.9',t:'divthm-use',pf:'K',h:'Point charges and Gauss',g(){
+  const c = pick([1, 2, 3, -1, -3]), v = ri(0, 2), F = R`\mathbf F=${c == 1 ? '' : c == -1 ? '-' : c}\frac{\langle x,y,z\rangle}{(x^2+y^2+z^2)^{3/2}}`;
+  if (v == 0) { const R0 = ri(1, 5); return {q: '<p>Outward flux of ' + M(F) + ' through the sphere of radius ' + M(R0) + '?</p>', a: M(frPi(4 * c)), d: [M(frPi(4 * c * R0 * R0)), M(0), M(frPi(-4 * c)), M(frPi(4 * c, 3))],
+    e: 'On the sphere ' + M(R`\mathbf F\cdot\mathbf n=\frac{${c}}{R^2}`) + ', times area ' + M(R`4\pi R^2`) + ': the radius cancels.'}; }
+  if (v == 1) return {q: '<p>' + M('S') + ' is a closed surface that does <b>not</b> enclose the origin. Outward flux of ' + M(F) + '?</p>', a: M(0), d: [M(frPi(4 * c)), M(frPi(-4 * c)), M(frPi(2 * c))],
+    e: M(R`\operatorname{div}\mathbf F=0`) + ' away from the origin, so the divergence theorem gives 0.'};
+  const k = ri(1, 3), R0 = ri(1, 2);
+  return {q: '<p>Outward flux of ' + M(R`\mathbf E=` + vec(...['x', 'y', 'z'].map(v => terms([[k, v]])))) + ' through the sphere of radius ' + M(R0) + '?</p>', a: M(frPi(4 * k * R0 ** 3)), d: [M(frPi(4 * k * R0 ** 3, 3)), M(frPi(3 * k * R0 * R0)), M(frPi(4 * k * R0 * R0))],
+    e: M(R`\operatorname{div}\mathbf E=${3 * k}`) + ', times volume ' + M(R`\tfrac43\pi(${R0})^3`) + '.'};
+}},
+{c:16,s:'16.9',t:'divthm-use',pf:'K',h:'Flux through a closed cylinder',g(){
+  const a = ri(0, 3), b = ri(0, 3), c = ri(1, 3), R0 = ri(1, 2), h = ri(1, 3), r2 = R0 * R0, part = ri(0, 3);
+  const F = M(R`\mathbf F=` + vec(terms([[a, 'x']]), terms([[b, 'y']]), terms([[c, 'z']])));
+  const V = [(a + b + c) * r2 * h, (a + b) * r2 * h, c * h * r2, 0], name = ['the whole closed surface', 'the curved side', 'the top disk ' + M('z=' + h), 'the bottom disk ' + M('z=0')][part], ans = V[part];
+  return {q: '<p>' + M('E') + ' is the solid cylinder ' + M(R`x^2+y^2\le${r2},\;0\le z\le${h}`) + '. Outward flux of ' + F + ' through ' + name + '?</p>', a: M(frPi(ans)), d: V.filter(x => x != ans).map(x => M(frPi(x))), f: () => M(frPi(ri(1, 30))),
+    e: ['Divergence theorem: ' + M(R`\operatorname{div}\mathbf F=${a + b + c}`) + ' times volume ' + M(R`\pi(${r2})(${h})`) + '.', 'On the side ' + M(R`\mathbf n=` + (R0 == 1 ? '' : R`\tfrac1{${R0}}`) + R`\langle x,y,0\rangle`) + ', ' + M(R`\mathbf F\cdot\mathbf n=` + (R0 == 1 ? '' : R`\tfrac1{${R0}}`) + '(' + terms([[a, 'x^2'], [b, 'y^2']]) + ')') + '; ' + M(R`\int_0^{2\pi}\cos^2=\int_0^{2\pi}\sin^2=\pi`) + '.', 'On top ' + M(R`\mathbf n=\mathbf k`) + ', ' + M(R`\mathbf F\cdot\mathbf n=${terms([[c, 'z']])}=${c * h}`) + ', times area ' + M(frPi(r2)) + '.', 'On the bottom ' + M(R`\mathbf n=-\mathbf k`) + ' and ' + M(R`z=0`) + ', so ' + M(R`\mathbf F\cdot\mathbf n=0`) + '.'][part]};
+}},
+{c:16,s:'16.5',t:'div',pf:'L',h:'Which field is a curl?',g(){
+  const own = [['x', 'x^2', 'xy', 'xz'], ['y', 'y^2', 'xy', 'yz'], ['z', 'z^2', 'xz', 'yz']], free = [['y', 'z', 'yz', 'y^2', R`\cos z`, 'e^y'], ['x', 'z', 'xz', 'x^2', R`\sin z`, 'e^x'], ['x', 'y', 'xy', R`\sin x`, 'y^2']];
+  const good = free.map(pick), ds = new Set(); while (ds.size < 3) { const w = good.slice(), i = ri(0, 2); w[i] = pick(own[i]); if (Math.random() < .3) { const j = (i + 1) % 3; w[j] = pick(own[j]); } ds.add(M(vec(...w))); }
+  return {q: '<p>Exactly one of these is ' + M(R`\operatorname{curl}\mathbf G`) + ' for some field ' + M(R`\mathbf G`) + '. Which?</p>', a: M(vec(...good)), d: [...ds],
+    e: 'A curl always has divergence 0. Here ' + M('P') + ' has no ' + M('x') + ', ' + M('Q') + ' has no ' + M('y') + ', ' + M('R') + ' has no ' + M('z') + ', so ' + M(R`P_x+Q_y+R_z=0`) + '. Each other one has a nonzero divergence.'};
+}},
+{c:12,s:'12.5',t:'planes',pf:'M',h:'Plane through a point and a line',g(){
+  let P0, Q, v, n; do { P0 = [ri(-2, 2), ri(-2, 2), ri(-2, 2)]; Q = [ri(-2, 2), ri(-2, 2), ri(-2, 2)]; v = [ri(-1, 1), ri(-1, 1), ri(-1, 1)]; n = cross(v, P0.map((x, i) => x - Q[i])); } while (!n.some(x => x) || !v.some(x => x));
+  const g0 = Math.abs(gcd(gcd(n[0], n[1]), n[2])), N = n.map(x => x / g0), w = P0.map((x, i) => x - Q[i]), par = u => !cross(u, N).some(x => x);
+  const L = Q.map((q, i) => terms([[q, ''], [v[i], 't']]));
+  const ds = [v, w, [N[1], N[0], N[2]], [N[0], -N[1], N[2]], [N[2], N[1], N[0]]].filter(u => u.some(x => x) && !par(u)).map(u => M(vec(...u)));
+  return {q: '<p>A normal vector to the plane containing ' + M('P' + pt(...P0)) + ' and the line ' + M(R`x=${L[0]},\;y=${L[1]},\;z=${L[2]}`) + '?</p>', a: M(vec(...N)), d: [...new Set(ds)],
+    e: 'Cross the line\'s direction ' + M(vec(...v)) + ' with ' + M(R`P-Q=` + vec(...w)) + ' (' + M('Q') + ' is the line at ' + M('t=0') + '): ' + M(vec(...n)) + (g0 > 1 ? ', a multiple of ' + M(vec(...N)) : '') + '.'};
+}}
+];
+P.push(...PF.map(x => ({...x, k: 'Practice'})));
+/* earlier generators that match a past-finals type get the badge too */
+const PF_OLD = {'14.2 Limit': 'A', '14.5 Chain rule': 'B', '14.8 Lagrange multipliers': 'C', '14.4 Linear approximation': 'D', '15.9 Jacobian': 'E', '15.7 Cylindrical coordinates': 'F', '15.8 Spherical coordinates': 'F', "16.4 Green's theorem": 'G', '16.2 Line integral': 'G',
+  '16.3 Spot the conservative field': 'H', '16.3 Fundamental theorem for line integrals': 'H', "16.8 Stokes' theorem": 'J', '16.9 Divergence theorem': 'K', '16.5 Curl and divergence': 'L', '12.5 Normal vector': 'M', '12.3 Scalar projection': 'M'};
+P.forEach(p => { if (!p.pf) p.pf = PF_OLD[p.s + ' ' + p.h]; if (!p.pf) return; const g0 = p.g, T = TYPES[p.pf];
+  p.g = () => { const r = g0(); r.e += ' <span class="src">(on ' + T.y.length + '/8 past finals)</span>'; return r; }; });
+/* the exam guide card opens the feed */
+const TY = Object.entries(TYPES).sort((a, b) => b[1].y.length - a[1].y.length);
+const GUIDE = ({c:0,s:'Finals',t:'finals',k:'Exam guide',h:'What the past finals test',b:'<p>From 8 old finals (2010–2025), how often each type showed up:</p>'
+  + tbl(['Problem type', 'Finals'], TY.map(([, v]) => [v.n, '<b>' + v.y.length + '</b>/8'])) + '<p>The cards after this one drill them, shrunk to no-paper size.</p>'});
+
 /* each topic: its learn cards, then its practice questions */
-P.forEach(p => { p.t = P_T[p.s + ' ' + p.h]; if (!p.t) console.warn('no topic for', p.s, p.h); });
+P.forEach(p => { p.t = p.t || P_T[p.s + ' ' + p.h]; if (!p.t) console.warn('no topic for', p.s, p.h); });
 const FEED = [];
 C.forEach((x, i) => { FEED.push(x); if (!C[i + 1] || C[i + 1].t != x.t) FEED.push(...P.filter(p => p.t == x.t)); });
 C.length = 0; C.push(...FEED);
 C.forEach(x => x.id = x.s.replace(/\W/g, '') + '-' + x.h.toLowerCase().replace(/[^a-z0-9]+/g, '-') + (x.k == 'Practice' ? '-q' : ''));
-const TOPICS = []; C.forEach(x => { if (!TOPICS.some(t => t.id == x.t)) TOPICS.push({id: x.t, s: x.s, c: x.c, h: x.h}); });
+GUIDE.id = 'finals-guide'; C.unshift(GUIDE);
+const TOPICS = []; C.forEach(x => { if (x.t == 'finals') return; if (!TOPICS.some(t => t.id == x.t)) TOPICS.push({id: x.t, s: x.s, c: x.c, h: x.h}); });
 
 /* ---------- state ---------- */
 const KEY = 'hopescroll-calc3';
@@ -1105,8 +1308,8 @@ const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } c
 let filter = 'all', order = C.slice();
 
 const feed = document.getElementById('feed'), chips = document.getElementById('chips'), bar = document.getElementById('bar');
-const FILTERS = [['all', 'All'], ...Object.entries(CH), ['saved', 'Saved'], ['again', 'Review again']];
-const match = (x, f) => f == 'all' || (f.startsWith('t:') && x.t == f.slice(2)) || f == String(x.c) || (f == 'saved' && st.saved[x.id]) || (f == 'again' && st.mark[x.id] == 'again');
+const FILTERS = [['all', 'All'], ['finals', 'Past finals'], ...Object.entries(CH), ['saved', 'Saved'], ['again', 'Review again']];
+const match = (x, f) => x.t == 'finals' ? f == 'finals' : (f == 'finals' && x.pf) || f == 'all' || (f.startsWith('t:') && x.t == f.slice(2)) || f == String(x.c) || (f == 'saved' && st.saved[x.id]) || (f == 'again' && st.mark[x.id] == 'again');
 
 const scoreEl = document.getElementById('score');
 function drawScore() {
@@ -1150,7 +1353,7 @@ function cardHTML(x, i, n) {
 }
 
 function render(keepTop) {
-  const list = order.filter(x => match(x, filter));
+  const list = order.filter(x => match(x, filter)); if (filter == 'finals') list.sort((a, b) => (b.t == 'finals') - (a.t == 'finals'));
   feed.innerHTML = list.length ? list.map((x, i) => cardHTML(x, i, list.length)).join('')
     : `<div class="empty"><p>${filter == 'saved' ? 'Nothing saved yet. Tap the bookmark on any card.' : 'No cards marked "Review again". Nice.'}</p></div>`;
   tex(feed);

@@ -1,6 +1,6 @@
 /* HopeScroll service worker: makes the app open and work with no internet.
    Bump VERSION whenever you change any file, so phones pick up the update. */
-const VERSION = 'hopescroll-v3';
+const VERSION = 'hopescroll-v4';
 const KATEX = 'https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/';
 const LOCAL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 const REMOTE = [
