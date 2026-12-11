@@ -1371,11 +1371,12 @@ chips.addEventListener('click', e => { const b = e.target.closest('.chip'); if (
 /* topic menu: every topic, grouped by textbook section */
 const sheet = document.getElementById('sheet'), tlist = document.getElementById('tlist');
 function openTopics() {
-  let last = '';
+  let last = ''; const on = feed.querySelectorAll('.slide')[Math.round(feed.scrollTop / (feed.clientHeight || 1))], here = on && byId(on.dataset.id);
+  const curT = filter.startsWith('t:') ? filter.slice(2) : here && here.t;
   tlist.innerHTML = TOPICS.map(t => {
     const n = C.filter(x => x.t == t.id && x.k != 'Practice').length, q = C.filter(x => x.t == t.id && x.k == 'Practice').length;
     const head = t.s != last ? `<p class="grp t${t.c}">§${t.s} ${SECT[t.s]}</p>` : ''; last = t.s;
-    return head + `<button class="tp t${t.c}" type="button" data-t="${t.id}" aria-current="${filter == 't:' + t.id}">${t.h}<b>${n} card${n > 1 ? 's' : ''}${q ? ` + ${q} quiz` : ''}</b></button>`;
+    return head + `<button class="tp t${t.c}" type="button" data-t="${t.id}" aria-current="${curT == t.id}">${t.h}<b>${n} card${n > 1 ? 's' : ''}${q ? ` + ${q} quiz` : ''}</b></button>`;
   }).join('');
   sheet.hidden = false;
   const cur = tlist.querySelector('[aria-current=true]') || tlist.querySelector('.tp');
@@ -1384,7 +1385,12 @@ function openTopics() {
 function closeTopics() { sheet.hidden = true; document.getElementById('topics-btn').focus(); }
 sheet.addEventListener('click', e => {
   const b = e.target.closest('.tp');
-  if (b) { filter = 't:' + b.dataset.t; sheet.hidden = true; render(); document.getElementById('topics-btn').focus(); return; }
+  if (b) { /* jump to the topic inside the full feed, so scrolling keeps going into the topics after it */
+    sheet.hidden = true; filter = 'all';
+    const sb = document.getElementById('shuf'); if (sb.textContent != 'Shuffle') { order = C.slice(); sb.textContent = 'Shuffle'; }
+    render(); const s = feed.querySelector(`.slide[data-id="${order.find(x => x.t == b.dataset.t).id}"]`);
+    if (s) { feed.scrollTop = s.offsetTop - feed.offsetTop; progress(); }
+    document.getElementById('topics-btn').focus(); return; }
   if (e.target == sheet || e.target.closest('[data-close]')) closeTopics();
 });
 document.getElementById('shuf').addEventListener('click', e => {
